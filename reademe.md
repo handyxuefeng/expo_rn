@@ -38,6 +38,9 @@ npx expo install expo-router react-native-safe-area-context react-native-screens
 
 ```
 
+# 路由分组
+- (tabs)目录，名字上的这个小括号，不是随便乱取的。这个在Expo Router里是有特殊意义的，它叫做路由分组
+- 这种带小括号的目录名，在URL里不计算路径，videos.tsx文件的URL，其实是/videos，而不是/(tabs)/videos。
 
 
 

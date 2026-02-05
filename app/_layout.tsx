@@ -1,7 +1,7 @@
-import { Stack, Link } from "expo-router";
+import { Stack, Link,useRouter } from "expo-router";
 import { Image } from "expo-image";
-import { SimpleLineIcons } from "@expo/vector-icons";
-import { StyleSheet, TouchableOpacity } from "react-native";
+import { SimpleLineIcons, MaterialCommunityIcons } from "@expo/vector-icons";
+import { StyleSheet, TouchableOpacity, View, } from "react-native";
 
 /**
  * 设置导航栏的Logo
@@ -33,32 +33,19 @@ function HeaderButton(props:any) {
   );
 }
 
-/**
- * 导航栏左侧组件
- */
-function HeaderLeft() {
-  return (
-    <HeaderButton name="bell" href="/articles" style={styles.headerLeft} />
-  );
-}
 
 /**
- * 导航栏右侧组件
+ * 模态页关闭按钮组件
  */
-function HeaderRight() {
+function CloseButton() {
+  const router = useRouter();
+
   return (
-    <>
-      <HeaderButton
-        name="magnifier"
-        href="/search"
-        style={styles.headerRight}
-      />
-      <HeaderButton
-        name="options"
-        href="/settings"
-        style={styles.headerRight}
-      />
-    </>
+    <View style={{ width: 30 }}>
+      <TouchableOpacity onPress={() => router.dismiss()}>
+        <MaterialCommunityIcons name="close" size={30} color="#1f99b0" />
+      </TouchableOpacity>
+    </View>
   );
 }
 
@@ -69,6 +56,7 @@ export default function Layout() {
       screenOptions={{
         headerTitleAlign: "center", // 安卓标题栏居中
         animation: "slide_from_right", // 安卓使用左右切屏
+        // Android 取消水波纹效果
         headerStyle: {
           // 导航栏整体样式
           backgroundColor: "#e29447",
@@ -82,24 +70,27 @@ export default function Layout() {
         headerBackButtonDisplayMode: "minimal", // 设置返回按钮只显示箭头，不显示文字
       }}
     >
-      <Stack.Screen
-        name="index"
+      {/* Tabs ，有个headerShown，配置成了false。这是因为TabBar也会自带一个导航栏。*/}
+      <Stack.Screen name="(tabs)" options={{ headerShown: false }} />
+
+      {/* Cards */}
+      <Stack.Screen name="articles/index" options={{ title: '通知' }} />
+      <Stack.Screen name="settings/index" options={{ title: '设置' }} />
+      <Stack.Screen name="courses/[id]" options={{ title: '课程详情' }} />
+      <Stack.Screen name="search/index" options={{ title: '搜索' }} />
+       <Stack.Screen
+        name="teachers/[id]"
         options={{
-          title: "首页",
-          headerTitle: (props) => <LogoTitle {...props} />,
-          headerLeft: () => <HeaderLeft/>,
-          headerRight: () => <HeaderRight/>,
+         presentation: 'modal',
+          //presentation: 'fullScreenModal', // 全屏模态
+          headerLeft: CloseButton,
+          animation: 'slide_from_bottom', // android实现从底部滑入
+          title: '老师详情',
         }}
-      ></Stack.Screen>
+      />
 
-      <Stack.Screen name="detail" options={{ title: "详情页" }}></Stack.Screen>
 
-      <Stack.Screen
-        name="courses/[id]"
-        options={({ route }) => ({
-          title: route.params?.title || "课程页1", // 使用 params 中的 title，如果没有则显示默认值
-        })}
-      ></Stack.Screen>
+
     </Stack>
   );
 }
